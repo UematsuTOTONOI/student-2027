@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>学生プラン DM予約フォーム</title>
-<meta name="claude:search" content="Japanese reservation request form for a student group stay booked by direct message. Guests enter a coupon code, dates, group size, room and free activity, see the discount and free grill status update, then submit. White rounded panels on pale blue with a bright blue header, a yellow status bar and a red submit button.">
+<meta name="claude:search" content="Japanese reservation request form for a student group stay booked by direct message. Guests enter dates, group size, room and free activity, see the discount and free grill status update, then submit. White rounded panels on pale blue with a bright blue header, a yellow status bar and a red submit button.">
 <meta name="robots" content="noindex">
 <link rel="preload" as="font" type="font/woff2" href="fonts/head.woff2" crossorigin>
 <style>
@@ -52,7 +52,6 @@ button{min-height:62px;border:0;border-radius:12px;background:var(--fire);color:
     <div class="r s"><label for="arrive">到着予定<select id="arrive" name="arrive"><option>15時台</option><option>16時台</option><option>17時台</option><option>未定</option></select></label><label for="by">来る方法<select id="by" name="by"><option>高速バス</option><option>車</option><option>未定</option></select></label></div>
   </fieldset>
   <fieldset><legend>代表の方</legend>
-    <label for="code">クーポンコード<input id="code" name="code" required autocapitalize="characters" autocomplete="off"></label>
     <label for="ig">Instagramのユーザー名<i>DMと同じもの</i><input id="ig" name="ig" required autocapitalize="none" autocomplete="off" placeholder="@yourname"></label>
     <div class="r s"><label for="name">お名前<input id="name" name="name" required autocomplete="name"></label><label for="kana">フリガナ<input id="kana" name="kana" required placeholder="ヤマナカ ハナコ"></label></div>
     <div class="r s"><label for="tel">電話番号<input type="tel" id="tel" name="tel" required autocomplete="tel"></label><label for="mail">メールアドレス<input type="email" id="mail" name="mail" required autocomplete="email"></label></div>
@@ -74,22 +73,19 @@ button{min-height:62px;border:0;border-radius:12px;background:var(--fire);color:
   // 受付表（スプレッドシート）につながるURL。backend/Code.gs を「新しいデプロイ」でやり直したときは、新しいURLに差し替える
   // Claudeの確認画面は外部へ送信できないため、そこでだけ空にする
   const ENDPOINT = /claude/.test(location.hostname) ? '' : 'https://script.google.com/macros/s/AKfycbxh2IDfqrtkllU5crztJrh_qnltifVaDf2tDN7f_lninhif7EosmCLckHHz_2BFhA5S/exec';
-  const $ = i => document.getElementById(i), f = $('f'), OFF = {2:10, 3:15, 4:20, 5:25, 6:30}, CODE = 'GAKU27', LAST = '2027-03-31';
+  const $ = i => document.getElementById(i), f = $('f'), OFF = {2:10, 3:15, 4:20, 5:25, 6:30}, CODE = 'GAKU27' /* DMで受け取るコード。お客様には入力してもらわず、受付側へそのまま渡す */, LAST = '2027-03-31';
   const ROOMS = [['おまかせ', 6], ['スタンダードドーム（4ベッド）', 4], ['ドッグランコテージ', 4], ['スタンダードドーム（6ベッド）', 6], ['コネクトドーム', 6], ['ドッグランドーム', 6]];
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const t = new Date(); t.setDate(t.getDate() + 1); const FIRST = iso(t) < '2027-01-10' ? '2027-01-10' : iso(t);
   for (const i of ['d1', 'd2']) { $(i).min = FIRST; $(i).max = LAST; }
-  const norm = s => s.normalize('NFKC').trim().toUpperCase();
-  $('code').value = (new URLSearchParams(location.search).get('c') || '').slice(0, 20);
   const draw = () => {
     const n = +$('people').value, r = $('room').value;
     $('room').innerHTML = ROOMS.filter(x => x[1] >= n).map(x => `<option>${x[0]}</option>`).join('');
     if ([...$('room').options].some(o => o.value === r)) $('room').value = r;
     [...$('students').options].forEach(o => o.disabled = +o.value > n); if (+$('students').value > n) $('students').value = n;
-    const c = norm($('code').value) === CODE;
-    $('nOff').textContent = `学割 ${OFF[n]}%OFF`; $('nGr').textContent = n < 4 ? `グリル無料まで あと${4 - n}名` : c ? 'グリル無料' : 'コード入力でグリル無料';
+    $('nOff').textContent = `学割 ${OFF[n]}%OFF`; $('nGr').textContent = n < 4 ? `グリル無料まで あと${4 - n}名` : 'グリル無料';
   };
-  $('people').addEventListener('change', draw); $('code').addEventListener('input', draw); draw();
+  $('people').addEventListener('change', draw); draw();
   // 体験の時間：1日3回、各2組まで。残り枠は受付側（Code.gs の doGet）から受け取る
   const SLOTS = ['15:30', '16:30', '17:30'], ASK = 'DMで相談する', NOTE = '約30分です。日程が第2希望になったときは、時間を改めてご相談します。';
   let left = null, turn = 0;
@@ -117,7 +113,6 @@ button{min-height:62px;border:0;border-radius:12px;background:var(--fire);color:
     if ($('d2').value && !inR($('d2').value)) bad('d2', '第2希望日を、受付期間（1月10日〜3月31日）の中で選んでください。');
     if (!$('slot').value) bad('slot', '体験の時間を選んでください。');
     else if (parseInt($('slot').value) < parseInt($('arrive').value)) bad('slot', '体験の時間は、到着予定より後を選んでください。');
-    if (norm($('code').value) !== CODE) bad('code', 'クーポンコードが違います。');
     if (!/^@?[\w.]{1,30}$/.test($('ig').value.trim())) bad('ig', 'Instagramのユーザー名を半角で入力してください。');
     if (!$('name').value.trim()) bad('name', 'お名前を入力してください。');
     if (!$('kana').value.trim()) bad('kana', 'フリガナを入力してください。');
@@ -134,7 +129,7 @@ button{min-height:62px;border:0;border-radius:12px;background:var(--fire);color:
     const e = check(); $('msg').textContent = e.map(x => x[1]).join(' ');
     if (e.length) { $(e[0][0]).focus(); return; }
     if (!ENDPOINT) { $('msg').textContent = '入力内容に問題はありません。この画面は公開前の確認用のため、送信はされていません。'; return; }
-    const d = Object.fromEntries(new FormData(f)); d.id = id; d.code = norm(d.code); d.ig = d.ig.trim().replace(/^@/, '');
+    const d = Object.fromEntries(new FormData(f)); d.id = id; d.code = CODE; d.ig = d.ig.trim().replace(/^@/, '');
     $('send').disabled = true; $('send').textContent = '送信中';
     try {
       const r = await (await fetch(ENDPOINT, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(d)})).json();
