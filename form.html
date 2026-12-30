@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>学生プラン DM予約フォーム</title>
+<meta name="claude:search" content="Japanese reservation request form for a student group stay booked by direct message. Guests enter a coupon code, dates, group size, room and free activity, see the discount and free grill status update, then submit. White rounded panels on pale blue with a bright blue header, a yellow status bar and a red submit button.">
+<meta name="robots" content="noindex">
+<link rel="preload" as="font" type="font/woff2" href="fonts/head.woff2" crossorigin>
+<style>
+/* 書体は同梱（SIL OFL、licensesは fonts/ 内）。使う文字だけを収録しているので、漢字を足したら作り直す */
+@font-face{font-family:"LINE Seed JP";src:url(fonts/head.woff2) format("woff2");font-weight:700 800;font-display:swap}
+@font-face{font-family:"Noto Sans JP";src:url(fonts/text.woff2) format("woff2");font-weight:500 700;font-display:swap}
+:root{--ink:#0f1b33;--soft:#4d5a72;--fuji:#e6f1fb;--fire:#e5341c;--big:"LINE Seed JP","Hiragino Sans",sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:light;background:var(--fuji);color:var(--ink);font:500 16px/1.8 "Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;font-feature-settings:"palt";letter-spacing:.02em;-webkit-font-smoothing:antialiased}
+h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}a{color:inherit}
+header{background:#0b62b8;color:#fff;padding:26px 20px 30px}header img{width:104px;display:block;margin-bottom:20px}
+header{text-align:center}header p{text-wrap:balance;word-break:auto-phrase}header img{margin-inline:auto}.now{justify-content:center}header>div,main{max-width:680px;margin-inline:auto}h1{font:800 clamp(24px,6vw,40px)/1.3 var(--big)}header p{margin-top:8px;color:#fff}
+main{padding:0 16px 60px}
+.now{position:sticky;top:0;z-index:3;margin:0 -16px 22px;padding:12px 20px;background:#ffdf2b;color:var(--ink);display:flex;flex-wrap:wrap;gap:2px 20px;font-weight:700}
+form{display:grid;gap:16px}
+fieldset{border:0;margin:0;background:#fff;border-radius:12px;padding:22px 20px;display:grid;gap:18px}
+legend{float:left;font:800 22px/1.5 var(--big);padding:0}legend+*{clear:both}
+label,.lb{font-weight:700;display:block}label i,.lb i{font-style:normal;font-weight:500;font-size:14px;color:var(--soft);margin-left:8px}
+input,select,textarea{font-family:inherit;font-weight:500;font-size:16px;color:var(--ink);width:100%;min-height:50px;margin-top:6px;padding:10px 14px;border:1px solid #9aa5ad;border-radius:12px;background:#fff;-webkit-appearance:none;appearance:none}
+select{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314202b' stroke-width='3'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E") no-repeat right 14px center/18px}
+input:focus,select:focus,textarea:focus{outline:3px solid #4a86ad;outline-offset:1px}
+.bad{border-color:#c22c0a!important;background:#fff3ef}
+.r{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:480px){.r.s{grid-template-columns:1fr}}
+.ok{display:grid;grid-template-columns:26px 1fr;gap:12px;font-weight:700;cursor:pointer}.ok input{width:26px;height:26px;min-height:0;margin:2px 0 0;padding:0;border-radius:6px}.ok input:checked{background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/20px no-repeat;border-color:var(--ink)}
+.small{font-size:14px;color:var(--soft)}
+button{min-height:62px;border:0;border-radius:12px;background:var(--fire);color:#fff;font-family:inherit;font-weight:700;font-size:18px;cursor:pointer}button:hover{background:#c22a14}button:disabled{background:#7b868e;cursor:default}
+#msg{font-weight:700}#msg:not(:empty){background:#fff;border:1px solid var(--fire);border-radius:12px;padding:14px 18px}
+.hp{position:absolute;left:-9999px}
+#done{background:#fff;border-radius:12px;padding:34px 22px;display:grid;gap:14px;margin-top:24px}#done[hidden]{display:none}#done h2{font:800 30px/1.4 var(--big)}
+</style>
+</head>
+<body>
+<header><div><img src="images/logo-white-v9.webp" alt="TOTONOI 富士山中湖"><h1>学生プラン DM予約フォーム</h1><p>送信した時点では、まだ予約は確定していません。空室を確認して、InstagramのDMでお返事します。</p></div></header>
+<main>
+<div id="wrap"><p class="now" aria-live="polite"><span id="nOff">学割 20%OFF</span><span>体験1つ無料</span><span>チェキ1枚無料</span><span id="nGr">グリル無料</span></p>
+<form id="f" novalidate>
+  <fieldset><legend>宿泊について</legend>
+    <div class="r s"><label for="d1">第1希望日<input type="date" id="d1" name="d1" required></label><label for="d2">第2希望日<i>任意</i><input type="date" id="d2" name="d2"></label></div>
+    <div class="r"><label for="people">宿泊人数<select id="people" name="people"><option value="2">2名</option><option value="3">3名</option><option value="4" selected>4名</option><option value="5">5名</option><option value="6">6名</option></select></label><label for="students">うち学生<select id="students" name="students"><option value="1">1名</option><option value="2">2名</option><option value="3">3名</option><option value="4" selected>4名</option><option value="5">5名</option><option value="6">6名</option></select></label></div>
+    <div class="r s"><label for="nights">泊数<select id="nights" name="nights"><option value="1">1泊</option><option value="2">2泊</option><option value="3">3泊</option></select></label>
+    <label for="room">部屋<select id="room" name="room"></select></label></div>
+    <div class="r s"><label for="exp">無料の体験<select id="exp" name="exp"><option>あとで決める</option><option>ピザ作り</option><option>マシュマロ作り</option><option>飯盒炊飯</option><option>コーヒー焙煎</option><option>マフィン作り</option><option>Tシャツ作り</option></select></label>
+    <label for="slot">体験の時間<i>第1希望日</i><select id="slot" name="slot" required></select></label></div>
+    <p class="small" id="slotMsg" aria-live="polite" style="margin-top:-10px"></p>
+    <div class="r s"><label for="arrive">到着予定<select id="arrive" name="arrive"><option>15時台</option><option>16時台</option><option>17時台</option><option>未定</option></select></label><label for="by">来る方法<select id="by" name="by"><option>高速バス</option><option>車</option><option>未定</option></select></label></div>
+  </fieldset>
+  <fieldset><legend>代表の方</legend>
+    <label for="code">クーポンコード<input id="code" name="code" required autocapitalize="characters" autocomplete="off"></label>
+    <label for="ig">Instagramのユーザー名<i>DMと同じもの</i><input id="ig" name="ig" required autocapitalize="none" autocomplete="off" placeholder="@yourname"></label>
+    <div class="r s"><label for="name">お名前<input id="name" name="name" required autocomplete="name"></label><label for="kana">フリガナ<input id="kana" name="kana" required placeholder="ヤマナカ ハナコ"></label></div>
+    <div class="r s"><label for="tel">電話番号<input type="tel" id="tel" name="tel" required autocomplete="tel"></label><label for="mail">メールアドレス<input type="email" id="mail" name="mail" required autocomplete="email"></label></div>
+    <label for="note">ご要望<i>任意</i><textarea id="note" name="note" rows="3" maxlength="500"></textarea></label>
+    <label class="hp" aria-hidden="true">会社<input name="company" id="company" tabindex="-1" autocomplete="off"></label>
+  </fieldset>
+  <fieldset><legend>確認</legend>
+    <label class="ok"><input type="checkbox" id="a1" required><span>チェックイン時に、学生証を提示します。</span></label>
+    <label class="ok"><input type="checkbox" id="a2" required><span><a href="https://reserve.489ban.net/client/g-totonoi/0/plan/id/261514/stay" target="_blank" rel="noopener">予約ページ</a>の宿泊条件とキャンセル規定を確認しました。</span></label>
+    <p class="small">入力内容は、予約の確認とご連絡のために使います。</p>
+  </fieldset>
+  <p id="msg" role="alert"></p>
+  <button id="send">この内容で送る</button>
+</form></div>
+<section id="done" hidden tabindex="-1"><h2>受け付けました</h2><p>受付番号 <strong id="no"></strong></p><p>空室を確認して、InstagramのDMでお返事します。DMが届くまで、予約は確定していません。</p><p>DMのリクエスト欄や通知設定もご確認ください。</p></section>
+</main>
+<script>
+{
+  // 受付表（スプレッドシート）につながるURL。backend/Code.gs を「新しいデプロイ」でやり直したときは、新しいURLに差し替える
+  // Claudeの確認画面は外部へ送信できないため、そこでだけ空にする
+  const ENDPOINT = /claude/.test(location.hostname) ? '' : 'https://script.google.com/macros/s/AKfycbxh2IDfqrtkllU5crztJrh_qnltifVaDf2tDN7f_lninhif7EosmCLckHHz_2BFhA5S/exec';
+  const $ = i => document.getElementById(i), f = $('f'), OFF = {2:10, 3:15, 4:20, 5:25, 6:30}, CODE = 'GAKU27', LAST = '2027-03-31';
+  const ROOMS = [['おまかせ', 6], ['スタンダードドーム（4ベッド）', 4], ['ドッグランコテージ', 4], ['スタンダードドーム（6ベッド）', 6], ['コネクトドーム', 6], ['ドッグランドーム', 6]];
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const t = new Date(); t.setDate(t.getDate() + 1); const FIRST = iso(t) < '2027-01-10' ? '2027-01-10' : iso(t);
+  for (const i of ['d1', 'd2']) { $(i).min = FIRST; $(i).max = LAST; }
+  const norm = s => s.normalize('NFKC').trim().toUpperCase();
+  $('code').value = (new URLSearchParams(location.search).get('c') || '').slice(0, 20);
+  const draw = () => {
+    const n = +$('people').value, r = $('room').value;
+    $('room').innerHTML = ROOMS.filter(x => x[1] >= n).map(x => `<option>${x[0]}</option>`).join('');
+    if ([...$('room').options].some(o => o.value === r)) $('room').value = r;
+    [...$('students').options].forEach(o => o.disabled = +o.value > n); if (+$('students').value > n) $('students').value = n;
+    const c = norm($('code').value) === CODE;
+    $('nOff').textContent = `学割 ${OFF[n]}%OFF`; $('nGr').textContent = n < 4 ? `グリル無料まで あと${4 - n}名` : c ? 'グリル無料' : 'コード入力でグリル無料';
+  };
+  $('people').addEventListener('change', draw); $('code').addEventListener('input', draw); draw();
+  // 体験の時間：1日3回、各2組まで。残り枠は受付側（Code.gs の doGet）から受け取る
+  const SLOTS = ['15:30', '16:30', '17:30'], ASK = 'DMで相談する', NOTE = '約30分です。日程が第2希望になったときは、時間を改めてご相談します。';
+  let left = null, turn = 0;
+  const drawSlot = () => {
+    const v = $('slot').value, full = s => left && left[s] <= 0;
+    $('slot').innerHTML = '<option value="">選んでください</option>' + SLOTS.map(s => `<option value="${s}"${full(s) ? ' disabled' : ''}>${s}から${left ? full(s) ? '（満枠）' : `（残り${left[s]}枠）` : ''}</option>`).join('') + `<option>${ASK}</option>`;
+    if (v && !full(v)) $('slot').value = v;
+    $('slotMsg').textContent = v && full(v) ? `${v}からの枠は埋まりました。別の時間を選んでください。` : left && SLOTS.every(full) ? 'この日の体験は満枠です。「DMで相談する」を選んでください。' : NOTE;
+  };
+  const load = async () => {
+    const my = ++turn, day = $('d1').value; left = null;
+    if (ENDPOINT && day >= FIRST && day <= LAST) try {
+      const r = await (await fetch(`${ENDPOINT}?date=${day}`)).json();
+      if (my !== turn) return;
+      if (r.ok) left = r.left;
+    } catch (x) { if (my !== turn) return; } // 残り枠が読めなくても、送信時に受付側で確かめる
+    drawSlot();
+  };
+  $('d1').addEventListener('change', load); drawSlot();
+  const check = () => {
+    const e = [], bad = (i, m) => { $(i).classList.add('bad'); $(i).setAttribute('aria-invalid', 'true'); e.push([i, m]); };
+    f.querySelectorAll('.bad').forEach(x => { x.classList.remove('bad'); x.removeAttribute('aria-invalid'); });
+    const inR = v => v >= FIRST && v <= LAST;
+    if (!inR($('d1').value)) bad('d1', '第1希望日を、受付期間（1月10日〜3月31日）の中で選んでください。');
+    if ($('d2').value && !inR($('d2').value)) bad('d2', '第2希望日を、受付期間（1月10日〜3月31日）の中で選んでください。');
+    if (!$('slot').value) bad('slot', '体験の時間を選んでください。');
+    else if (parseInt($('slot').value) < parseInt($('arrive').value)) bad('slot', '体験の時間は、到着予定より後を選んでください。');
+    if (norm($('code').value) !== CODE) bad('code', 'クーポンコードが違います。');
+    if (!/^@?[\w.]{1,30}$/.test($('ig').value.trim())) bad('ig', 'Instagramのユーザー名を半角で入力してください。');
+    if (!$('name').value.trim()) bad('name', 'お名前を入力してください。');
+    if (!$('kana').value.trim()) bad('kana', 'フリガナを入力してください。');
+    if (!/^0\d{9,10}$/.test($('tel').value.normalize('NFKC').replace(/[^\d]/g, ''))) bad('tel', '電話番号を確認してください。');
+    if (!/^\S+@\S+\.\S+$/.test($('mail').value.trim())) bad('mail', 'メールアドレスを確認してください。');
+    if (!$('a1').checked) bad('a1', '学生証の提示にチェックを入れてください。');
+    if (!$('a2').checked) bad('a2', '宿泊条件の確認にチェックを入れてください。');
+    return e;
+  };
+  // 再送しても二重登録にならないよう、1回の入力に1つのIDを付ける
+  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  f.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const e = check(); $('msg').textContent = e.map(x => x[1]).join(' ');
+    if (e.length) { $(e[0][0]).focus(); return; }
+    if (!ENDPOINT) { $('msg').textContent = '入力内容に問題はありません。この画面は公開前の確認用のため、送信はされていません。'; return; }
+    const d = Object.fromEntries(new FormData(f)); d.id = id; d.code = norm(d.code); d.ig = d.ig.trim().replace(/^@/, '');
+    $('send').disabled = true; $('send').textContent = '送信中';
+    try {
+      const r = await (await fetch(ENDPOINT, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(d)})).json();
+      if (!r.ok) { if (r.full) { $('slot').classList.add('bad'); await load(); } throw Object.assign(new Error(r.error || ''), {told: /[ぁ-ん]/.test(r.error || '')}); }
+      $('no').textContent = r.no; $('wrap').hidden = true; $('done').hidden = false; $('done').focus();
+    } catch (x) {
+      $('msg').textContent = x.told ? x.message : '送信できませんでした。電波の良い場所でもう一度お試しいただくか、DMでお知らせください。';
+      $('send').disabled = false; $('send').textContent = 'もう一度送る';
+    }
+  });
+}
+</script>
+</body></html>
