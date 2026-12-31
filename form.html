@@ -129,7 +129,7 @@ button{min-height:62px;border:0;border-radius:12px;background:var(--fire);color:
   };
   f.addEventListener('change', draw); draw();
   // 体験の時間：1日3回、各2組まで。残り枠は受付側（Code.gs の doGet）から受け取る
-  const SLOTS = ['15:30', '16:30', '17:30'], ASK = 'DMで相談する', NOTE = '約30分です。同じ時間のサウナとは重ねられません。日程が第2希望になったときは、時間を改めてご相談します。';
+  const SLOTS = ['15:30', '16:30', '17:00'], ASK = 'DMで相談する', NOTE = '約30分です。同じ時間のサウナとは重ねられません。日程が第2希望になったときは、時間を改めてご相談します。';
   let left = null, turn = 0;
   const drawSlot = () => {
     const now = $('slot').value, full = s => left && left[s] <= 0;
