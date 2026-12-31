@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>学生プラン DM予約フォーム</title>
-<meta name="claude:search" content="Japanese reservation request form for a student group stay booked by direct message. Guests enter dates, group size, room and free activity, see the discount and free grill status update, then submit. White rounded panels on pale blue with a bright blue header, a yellow status bar and a red submit button.">
+<meta name="claude:search" content="Japanese reservation request form for a student group stay booked by direct message. Guests enter dates, rooms, party, meals, activities, options and contact details in the same order as the official booking page, see the discount and extras total update, then submit. White rounded panels on pale blue with a bright blue header, a yellow status bar and a red submit button.">
 <meta name="robots" content="noindex">
 <link rel="preload" as="font" type="font/woff2" href="fonts/head.woff2" crossorigin>
 <style>
@@ -29,7 +29,14 @@ input:focus,select:focus,textarea:focus{outline:3px solid #4a86ad;outline-offset
 .bad{border-color:#c22c0a!important;background:#fff3ef}
 .r{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:480px){.r.s{grid-template-columns:1fr}}
 .ok{display:grid;grid-template-columns:26px 1fr;gap:12px;font-weight:700;cursor:pointer}.ok input{width:26px;height:26px;min-height:0;margin:2px 0 0;padding:0;border-radius:6px}.ok input:checked{background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/20px no-repeat;border-color:var(--ink)}
-.small{font-size:14px;color:var(--soft)}
+.small{font-size:14px;color:var(--soft)}.small+.small{margin-top:-10px}
+.pick{display:grid;gap:8px;margin-top:6px}.pick label{display:grid;grid-template-columns:24px 1fr auto;gap:12px;align-items:center;min-height:50px;padding:10px 14px;border:1px solid #9aa5ad;border-radius:12px;cursor:pointer;line-height:1.5}.pick label:has(:checked){border-color:#0b62b8;background:var(--fuji);box-shadow:inset 0 0 0 1px #0b62b8}.pick span,.small{text-wrap:pretty;word-break:auto-phrase}.pick b{font-weight:500;font-size:15px;white-space:nowrap}
+.pick input{width:24px;height:24px;min-height:0;margin:0;padding:0;border-radius:50%}.pick input:checked{border:7px solid #0b62b8}.pick input[type=checkbox]{border-radius:6px}.pick input[type=checkbox]:checked{border:1px solid #0b62b8;background:#0b62b8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/18px no-repeat}
+.pick.two{grid-template-columns:1fr 1fr}@media(max-width:480px){.pick.two{grid-template-columns:1fr}}.pick.bad{outline:2px solid #c22c0a;outline-offset:4px;border-radius:12px}
+.r.t{grid-template-columns:repeat(3,1fr)}@media(max-width:480px){.r.t{grid-template-columns:1fr 1fr}}.r label{display:flex;flex-direction:column;justify-content:flex-end}
+details{border:1px solid #c9d4e2;border-radius:12px;padding:0 16px}summary{min-height:52px;display:flex;align-items:center;justify-content:space-between;font-weight:700;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"＋";font-size:20px}details[open] summary::after{content:"−"}details>div{display:grid;gap:16px;padding:4px 0 18px}
+.sum{background:var(--fuji);border-radius:12px;padding:14px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;font-weight:700}.sum strong{font:800 22px/1.4 var(--big)}
+.can{border-top:1px solid #c9d4e2}.can li{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid #c9d4e2;padding:8px 2px}
 button{min-height:62px;border:0;border-radius:12px;background:var(--fire);color:#fff;font-family:inherit;font-weight:700;font-size:18px;cursor:pointer}button:hover{background:#c22a14}button:disabled{background:#7b868e;cursor:default}
 #msg{font-weight:700}#msg:not(:empty){background:#fff;border:1px solid var(--fire);border-radius:12px;padding:14px 18px}
 .hp{position:absolute;left:-9999px}
@@ -39,29 +46,57 @@ button{min-height:62px;border:0;border-radius:12px;background:var(--fire);color:
 <body>
 <header><div><img src="images/logo-white-v9.webp" alt="TOTONOI 富士山中湖"><h1>学生プラン DM予約フォーム</h1><p>送信した時点では、まだ予約は確定していません。空室を確認して、InstagramのDMでお返事します。</p></div></header>
 <main>
-<div id="wrap"><p class="now" aria-live="polite"><span id="nOff">学割 20%OFF</span><span>体験1つ無料</span><span>チェキ1枚無料</span><span id="nGr">グリル無料</span></p>
+<div id="wrap"><p class="now" aria-live="polite"><span id="nOff"></span><span>体験1つ無料</span><span>チェキ1枚無料</span><span id="nGr"></span></p>
 <form id="f" novalidate>
-  <fieldset><legend>宿泊について</legend>
-    <div class="r s"><label for="d1">第1希望日<input type="date" id="d1" name="d1" required></label><label for="d2">第2希望日<i>任意</i><input type="date" id="d2" name="d2"></label></div>
-    <div class="r"><label for="people">宿泊人数<select id="people" name="people"><option value="2">2名</option><option value="3">3名</option><option value="4" selected>4名</option><option value="5">5名</option><option value="6">6名</option></select></label><label for="students">うち学生<select id="students" name="students"><option value="1">1名</option><option value="2">2名</option><option value="3">3名</option><option value="4" selected>4名</option><option value="5">5名</option><option value="6">6名</option></select></label></div>
+  <fieldset><legend>ご宿泊内容</legend>
+    <div class="r s"><label for="d1"><span>第1希望日</span><input type="date" id="d1" name="d1" required></label><label for="d2"><span>第2希望日<i>任意</i></span><input type="date" id="d2" name="d2"></label></div>
     <div class="r s"><label for="nights">泊数<select id="nights" name="nights"><option value="1">1泊</option><option value="2">2泊</option><option value="3">3泊</option></select></label>
-    <label for="room">部屋<select id="room" name="room"></select></label></div>
-    <div class="r s"><label for="exp">無料の体験<select id="exp" name="exp"><option>あとで決める</option><option>ピザ作り</option><option>マシュマロ作り</option><option>飯盒炊飯</option><option>コーヒー焙煎</option><option>マフィン作り</option><option>Tシャツ作り</option></select></label>
-    <label for="slot">体験の時間<i>第1希望日</i><select id="slot" name="slot" required></select></label></div>
-    <p class="small" id="slotMsg" aria-live="polite" style="margin-top:-10px"></p>
-    <div class="r s"><label for="arrive">到着予定<select id="arrive" name="arrive"><option>15時台</option><option>16時台</option><option>17時台</option><option>未定</option></select></label><label for="by">来る方法<select id="by" name="by"><option>高速バス</option><option>車</option><option>未定</option></select></label></div>
+    <label for="room">棟<select id="room" name="room"></select></label></div>
+    <div class="r t"><label for="men"><span>男性<i>中学生以上</i></span><select id="men" name="men"><option value="0">0</option><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></label><label for="women"><span>女性<i>中学生以上</i></span><select id="women" name="women"><option value="0">0</option><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></label><label for="students"><span>うち学生</span><select id="students" name="students"></select></label></div>
+    <details><summary>お子様もいる場合</summary><div><div class="r t"><label for="kids"><span>小学生</span><select id="kids" name="kids"><option value="0" selected>0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label><label for="bed"><span>未就学児<i>寝具あり</i></span><select id="bed" name="bed"><option value="0" selected>0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label><label for="nobed"><span>未就学児<i>寝具なし</i></span><select id="nobed" name="nobed"><option value="0" selected>0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label></div><p class="small">お子様の料金は、DMでご案内します。</p></div></details>
+    <p class="small" id="cap" role="status">1棟2〜6名です。7名以上のときは、DMでご相談ください。</p>
   </fieldset>
-  <fieldset><legend>代表の方</legend>
-    <label for="ig">Instagramのユーザー名<i>DMと同じもの</i><input id="ig" name="ig" required autocapitalize="none" autocomplete="off" placeholder="@yourname"></label>
-    <div class="r s"><label for="name">お名前<input id="name" name="name" required autocomplete="name"></label><label for="kana">フリガナ<input id="kana" name="kana" required placeholder="ヤマナカ ハナコ"></label></div>
-    <div class="r s"><label for="tel">電話番号<input type="tel" id="tel" name="tel" required autocomplete="tel"></label><label for="mail">メールアドレス<input type="email" id="mail" name="mail" required autocomplete="email"></label></div>
-    <label for="note">ご要望<i>任意</i><textarea id="note" name="note" rows="3" maxlength="500"></textarea></label>
+  <fieldset><legend>お食事</legend>
+    <div><p class="lb">夕食<i>1人分</i></p><div class="pick" role="radiogroup" aria-label="夕食"><label><input type="radio" name="dinner" value="夕食なし（持ち込み自由）" checked><span>夕食なし（持ち込み自由）</span><b>0円</b></label><label><input type="radio" name="dinner" value="冬季限定 あったか豆乳鍋"><span>冬季限定 あったか豆乳鍋</span><b>＋6,600円</b></label><label><input type="radio" name="dinner" value="三種肉とアヒージョのカジュアルBBQ"><span>三種肉とアヒージョのカジュアルBBQ</span><b>＋7,000円</b></label><label><input type="radio" name="dinner" value="山梨の美食を愉しむグルメBBQ"><span>山梨の美食を愉しむグルメBBQ</span><b>＋8,800円</b></label></div></div>
+    <div><p class="lb">朝食<i>1人分</i></p><div class="pick" role="radiogroup" aria-label="朝食"><label><input type="radio" name="breakfast" value="朝食なし" checked><span>朝食なし</span><b>0円</b></label><label><input type="radio" name="breakfast" value="TOTONOI モーニング"><span>TOTONOI モーニング</span><b>＋2,200円</b></label></div></div>
+    <p class="small">人数分をご用意します。連泊で日ごとに変えたいときは、ご要望にお書きください。</p>
+  </fieldset>
+  <fieldset><legend>体験とオプション</legend>
+    <div class="r s"><label for="exp">無料の体験<select id="exp" name="exp"><option>あとで決める</option><option>ピザ作り</option><option>マシュマロ作り</option><option>飯盒炊飯・薪割</option><option>コーヒー焙煎</option><option>オリジナルマフィン作り</option><option>Tシャツ作り</option></select></label>
+    <label for="slot"><span>体験の時間<i>第1希望日</i></span><select id="slot" name="slot" required></select></label></div>
+    <p class="small" id="slotMsg" aria-live="polite" style="margin-top:-10px"></p>
+    <div class="r s"><label for="grill"><span>ガスBBQグリル<i id="grillP"></i></span><select id="grill" name="grill"><option value="1">使う</option><option value="0">使わない</option></select></label>
+    <label for="sauna"><span>貸切サウナ<i>90分 5,000円</i></span><select id="sauna" name="sauna"><option>利用しない</option><option>ASEMA 15:30〜17:00</option><option>イグルーサウナ 15:30〜17:00</option><option>ASEMA 17:30〜19:00</option><option>イグルーサウナ 17:30〜19:00</option><option>ASEMA 19:30〜21:00</option><option>イグルーサウナ 19:30〜21:00</option></select></label></div>
+    <p class="small" style="margin-top:-10px">火気の持ち込みはできません。持ち込みBBQにはグリルが必要です。サウナは1組1枠、水着着用です。</p>
+    <details id="more"><summary>薪・ケーキ・誕生日の飾りなど</summary><div>
+      <div class="r"><label for="wood"><span>追加の薪セット<i>1,100円</i></span><select id="wood" name="wood"><option value="0" selected>0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label><label for="late"><span>レイトチェックアウト<i>11時まで 2,200円</i></span><select id="late" name="late"><option value="0" selected>0</option><option value="1">1</option></select></label><label for="cake"><span>ショートケーキ4号<i>3,900円</i></span><select id="cake" name="cake"><option value="0" selected>0</option><option value="1">1</option><option value="2">2</option></select></label><label for="pet"><span>ペット用誕生日セット<i>3,000円</i></span><select id="pet" name="pet"><option value="0" selected>0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label><label for="pink"><span>誕生日の飾り ピンク<i>2,200円</i></span><select id="pink" name="pink"><option value="0" selected>0</option><option value="1">1</option></select></label><label for="black"><span>誕生日の飾り ブラック<i>2,200円</i></span><select id="black" name="black"><option value="0" selected>0</option><option value="1">1</option></select></label></div>
+      <label for="memo"><span>ケーキのメッセージ、誕生日の方の年齢<i>任意</i></span><input id="memo" name="memo" maxlength="100"></label>
+      <p class="small">薪は1束無料でご用意しています。</p></div></details>
+    <p class="sum"><span>お食事とオプションの合計</span><strong id="sum">0円</strong></p>
+    <p class="small" style="margin-top:-10px">宿泊料金は別です。空室の確認後に、総額をDMでお知らせします。</p>
+  </fieldset>
+  <fieldset><legend>ご予約者</legend>
+    <label for="ig"><span>Instagramのユーザー名<i>DMと同じもの</i></span><input id="ig" name="ig" required autocapitalize="none" autocomplete="off" placeholder="@yourname"></label>
+    <div class="r s"><label for="name">氏名<input id="name" name="name" required autocomplete="name"></label><label for="kana">ふりがな<input id="kana" name="kana" required placeholder="やまなか はなこ"></label></div>
+    <label for="mail">メールアドレス<input type="email" id="mail" name="mail" required autocomplete="email"></label>
+    <label for="mail2">メールアドレス（再入力）<input type="email" id="mail2" name="mail2" required autocomplete="off"></label>
+    <div class="r s"><label for="tel">電話番号<input type="tel" id="tel" name="tel" required autocomplete="tel"></label><label for="tel2"><span>別の電話番号<i>任意</i></span><input type="tel" id="tel2" name="tel2" autocomplete="off"></label></div>
+    <div class="r"><label for="sex">性別<select id="sex" name="sex" required><option value="">選択</option><option>男性</option><option>女性</option></select></label><label for="birth"><span>生年月日<i>8桁</i></span><input id="birth" name="birth" required inputmode="numeric" placeholder="20050401" autocomplete="off"></label></div>
+    <div class="r"><label for="zip">郵便番号<input id="zip" name="zip" required inputmode="numeric" placeholder="4010501" autocomplete="postal-code"></label><label for="pref">都道府県<select id="pref" name="pref" required autocomplete="address-level1"><option value="">選択</option><option>北海道</option><option>青森県</option><option>岩手県</option><option>宮城県</option><option>秋田県</option><option>山形県</option><option>福島県</option><option>茨城県</option><option>栃木県</option><option>群馬県</option><option>埼玉県</option><option>千葉県</option><option>東京都</option><option>神奈川県</option><option>新潟県</option><option>富山県</option><option>石川県</option><option>福井県</option><option>山梨県</option><option>長野県</option><option>岐阜県</option><option>静岡県</option><option>愛知県</option><option>三重県</option><option>滋賀県</option><option>京都府</option><option>大阪府</option><option>兵庫県</option><option>奈良県</option><option>和歌山県</option><option>鳥取県</option><option>島根県</option><option>岡山県</option><option>広島県</option><option>山口県</option><option>徳島県</option><option>香川県</option><option>愛媛県</option><option>高知県</option><option>福岡県</option><option>佐賀県</option><option>長崎県</option><option>熊本県</option><option>大分県</option><option>宮崎県</option><option>鹿児島県</option><option>沖縄県</option><option>その他</option></select></label></div>
+    <label for="city">市区町村・番地<input id="city" name="city" required autocomplete="address-line1"></label>
+    <label for="bldg"><span>建物・部屋番号<i>ある方のみ</i></span><input id="bldg" name="bldg" autocomplete="address-line2"></label>
+    <div class="r"><label for="by">交通手段<select id="by" name="by"><option>車</option><option>高速バス</option><option>JR・電車</option><option>その他</option></select></label><label for="arrive">到着予定<select id="arrive" name="arrive"><option>15:00</option><option>15:10</option><option>15:20</option><option>15:30</option><option>15:40</option><option>15:50</option><option>16:00</option><option>16:10</option><option>16:20</option><option>16:30</option><option>16:40</option><option>16:50</option><option>17:00</option><option>17:10</option><option>17:20</option><option>17:30</option><option>17:40</option><option>17:50</option><option>18:00</option></select></label></div>
+    <label for="past">過去のご宿泊<select id="past" name="past"><option>今回が初めて</option><option>今回が初めて（知人の紹介）</option><option>過去に宿泊している</option></select></label>
+    <div><p class="lb" id="fromL">TOTONOIを知ったきっかけ<i>いくつでも</i></p><div class="pick two" id="from" role="group" aria-labelledby="fromL" tabindex="-1"><label><input type="checkbox" name="from" value="WEBサイト"><span>WEBサイト</span></label><label><input type="checkbox" name="from" value="リゾートグランピングドットコム"><span>リゾートグランピングドットコム</span></label><label><input type="checkbox" name="from" value="インスタグラム"><span>インスタグラム</span></label><label><input type="checkbox" name="from" value="TikTok"><span>TikTok</span></label><label><input type="checkbox" name="from" value="YouTube"><span>YouTube</span></label><label><input type="checkbox" name="from" value="RED"><span>RED</span></label><label><input type="checkbox" name="from" value="知人・友人からのご紹介"><span>知人・友人からのご紹介</span></label><label><input type="checkbox" name="from" value="その他"><span>その他</span></label></div></div>
+    <label for="note"><span>ご要望<i>任意</i></span><textarea id="note" name="note" rows="3" maxlength="500"></textarea></label>
     <label class="hp" aria-hidden="true">会社<input name="company" id="company" tabindex="-1" autocomplete="off"></label>
   </fieldset>
-  <fieldset><legend>確認</legend>
+  <fieldset><legend>お支払いとキャンセル</legend>
+    <p>お支払いは現地決済です。</p>
+    <div><p class="lb">キャンセル料</p><ul class="can"><li><span>30日前〜8日前</span><span>宿泊料金の50%</span></li><li><span>7日前〜当日</span><span>宿泊料金の100%</span></li></ul></div>
     <label class="ok"><input type="checkbox" id="a1" required><span>チェックイン時に、学生証を提示します。</span></label>
-    <label class="ok"><input type="checkbox" id="a2" required><span><a href="https://reserve.489ban.net/client/g-totonoi/0/plan/id/261514/stay" target="_blank" rel="noopener">予約ページ</a>の宿泊条件とキャンセル規定を確認しました。</span></label>
-    <p class="small">入力内容は、予約の確認とご連絡のために使います。</p>
+    <label class="ok"><input type="checkbox" id="a2" required><span>キャンセル料と、<a href="https://reserve.489ban.net/client/g-totonoi/0/plan/id/261514/stay" target="_blank" rel="noopener">予約ページ</a>の宿泊条件を確認しました。</span></label>
+    <label class="ok"><input type="checkbox" id="a3" required><span><a href="https://www.resort-glamping.com/privacy/" target="_blank" rel="noopener">個人情報保護方針</a>に同意します。</span></label>
   </fieldset>
   <p id="msg" role="alert"></p>
   <button id="send">この内容で送る</button>
@@ -74,26 +109,35 @@ button{min-height:62px;border:0;border-radius:12px;background:var(--fire);color:
   // Claudeの確認画面は外部へ送信できないため、そこでだけ空にする
   const ENDPOINT = /claude/.test(location.hostname) ? '' : 'https://script.google.com/macros/s/AKfycbxh2IDfqrtkllU5crztJrh_qnltifVaDf2tDN7f_lninhif7EosmCLckHHz_2BFhA5S/exec';
   const $ = i => document.getElementById(i), f = $('f'), OFF = {2:10, 3:15, 4:20, 5:25, 6:30}, CODE = 'GAKU27' /* DMで受け取るコード。お客様には入力してもらわず、受付側へそのまま渡す */, LAST = '2027-03-31';
-  const ROOMS = [['おまかせ', 6], ['スタンダードドーム（4ベッド）', 4], ['ドッグランコテージ', 4], ['スタンダードドーム（6ベッド）', 6], ['コネクトドーム', 6], ['ドッグランドーム', 6]];
+  // 棟の名前・定員・料金は、ねっぱんの予約ページ（学生プラン）に合わせる。変えるときは backend/Code.gs もそろえる
+  const ROOMS = [['おまかせ', 6], ['スタンダード〈定員4名〉', 4], ['スタンダード〈定員6名〉', 6], ['ドッグラン〈定員6名・犬同伴可〉', 6], ['コネクトドーム〈定員6名〉', 6], ['ドッグコテージ〈定員4名・犬同伴可〉', 4]];
+  const DINNER = [0, 6600, 7000, 8800], BREAKFAST = [0, 2200], EXTRA = {wood: 1100, late: 2200, cake: 3900, pet: 3000, pink: 2200, black: 2200};
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const t = new Date(); t.setDate(t.getDate() + 1); const FIRST = iso(t) < '2027-01-10' ? '2027-01-10' : iso(t);
   for (const i of ['d1', 'd2']) { $(i).min = FIRST; $(i).max = LAST; }
+  const v = i => +$(i).value, pick = n => [...f.elements[n]].findIndex(x => x.checked), yen = n => n.toLocaleString('ja-JP') + '円';
+  const adults = () => v('men') + v('women'), total = () => adults() + v('kids') + v('bed') + v('nobed');
   const draw = () => {
-    const n = +$('people').value, r = $('room').value;
-    $('room').innerHTML = ROOMS.filter(x => x[1] >= n).map(x => `<option>${x[0]}</option>`).join('');
-    if ([...$('room').options].some(o => o.value === r)) $('room').value = r;
-    [...$('students').options].forEach(o => o.disabled = +o.value > n); if (+$('students').value > n) $('students').value = n;
-    $('nOff').textContent = `学割 ${OFF[n]}%OFF`; $('nGr').textContent = n < 4 ? `グリル無料まで あと${4 - n}名` : 'グリル無料';
+    const a = adults(), n = total(), r = $('room').value, s = $('students').value;
+    $('room').innerHTML = ROOMS.map(x => `<option${x[1] < n ? ' disabled' : ''}>${x[0]}</option>`).join('');
+    $('room').value = ROOMS.some(x => x[0] === r && x[1] >= n) ? r : 'おまかせ';
+    const max = Math.min(6, Math.max(1, a)); $('students').innerHTML = Array.from({length: max}, (_, k) => `<option value="${k + 1}">${k + 1}名</option>`).join('');
+    $('students').value = s && +s < draw.max ? Math.min(+s, max) : max; draw.max = max;
+    $('nOff').textContent = OFF[a] ? `学割 ${OFF[a]}%OFF` : '学割'; $('nGr').textContent = n < 4 ? `グリル無料まで あと${4 - n}名` : 'グリル無料';
+    const free = n >= 4 || pick('dinner') >= 2; $('grillP').textContent = free ? '無料' : '3,850円';
+    const m = (n - v('nobed')) * v('nights') * (DINNER[pick('dinner')] + BREAKFAST[pick('breakfast')]);
+    $('sum').textContent = yen(m + (v('grill') && !free ? 3850 : 0) + ($('sauna').selectedIndex ? 5000 : 0) + Object.keys(EXTRA).reduce((x, k) => x + EXTRA[k] * v(k), 0));
+    $('cap').textContent = n > 6 ? `いま${n}名です。1棟は6名までなので、7名以上のときはDMでご相談ください。` : '1棟2〜6名です。7名以上のときは、DMでご相談ください。';
   };
-  $('people').addEventListener('change', draw); draw();
+  f.addEventListener('change', draw); draw();
   // 体験の時間：1日3回、各2組まで。残り枠は受付側（Code.gs の doGet）から受け取る
-  const SLOTS = ['15:30', '16:30', '17:30'], ASK = 'DMで相談する', NOTE = '約30分です。日程が第2希望になったときは、時間を改めてご相談します。';
+  const SLOTS = ['15:30', '16:30', '17:30'], ASK = 'DMで相談する', NOTE = '約30分です。同じ時間のサウナとは重ねられません。日程が第2希望になったときは、時間を改めてご相談します。';
   let left = null, turn = 0;
   const drawSlot = () => {
-    const v = $('slot').value, full = s => left && left[s] <= 0;
+    const now = $('slot').value, full = s => left && left[s] <= 0;
     $('slot').innerHTML = '<option value="">選んでください</option>' + SLOTS.map(s => `<option value="${s}"${full(s) ? ' disabled' : ''}>${s}から${left ? full(s) ? '（満枠）' : `（残り${left[s]}枠）` : ''}</option>`).join('') + `<option>${ASK}</option>`;
-    if (v && !full(v)) $('slot').value = v;
-    $('slotMsg').textContent = v && full(v) ? `${v}からの枠は埋まりました。別の時間を選んでください。` : left && SLOTS.every(full) ? 'この日の体験は満枠です。「DMで相談する」を選んでください。' : NOTE;
+    if (now && !full(now)) $('slot').value = now;
+    $('slotMsg').textContent = now && full(now) ? `${now}からの枠は埋まりました。別の時間を選んでください。` : left && SLOTS.every(full) ? 'この日の体験は満枠です。「DMで相談する」を選んでください。' : NOTE;
   };
   const load = async () => {
     const my = ++turn, day = $('d1').value; left = null;
@@ -109,27 +153,44 @@ button{min-height:62px;border:0;border-radius:12px;background:var(--fire);color:
     const e = [], bad = (i, m) => { $(i).classList.add('bad'); $(i).setAttribute('aria-invalid', 'true'); e.push([i, m]); };
     f.querySelectorAll('.bad').forEach(x => { x.classList.remove('bad'); x.removeAttribute('aria-invalid'); });
     const inR = v => v >= FIRST && v <= LAST;
+    const nfkc = i => $(i).value.normalize('NFKC').trim(), dig = i => nfkc(i).replace(/\D/g, ''), min = x => { const [h, m] = x.split(':'); return h * 60 + +m; };
+    const need = (i, l) => { if (!$(i).value.trim()) bad(i, `${l}を入力してください。`); };
     if (!inR($('d1').value)) bad('d1', '第1希望日を、受付期間（1月10日〜3月31日）の中で選んでください。');
     if ($('d2').value && !inR($('d2').value)) bad('d2', '第2希望日を、受付期間（1月10日〜3月31日）の中で選んでください。');
-    if (!$('slot').value) bad('slot', '体験の時間を選んでください。');
-    else if (parseInt($('slot').value) < parseInt($('arrive').value)) bad('slot', '体験の時間は、到着予定より後を選んでください。');
+    if (total() < 2 || total() > 6 || !adults()) bad('men', '人数は、1棟2〜6名の中で選んでください。');
+    const sl = $('slot').value, sa = ($('sauna').value.match(/\d+:\d+/) || [])[0], ci = min($('arrive').value);
+    if (!sl) bad('slot', '体験の時間を選んでください。');
+    else if (sl !== ASK && min(sl) < ci) bad('slot', '体験の時間は、到着予定より後を選んでください。');
+    else if (sl !== ASK && sa && min(sl) < min(sa) + 90 && min(sa) < min(sl) + 30) bad('slot', '体験とサウナの時間が重なっています。どちらかを変えてください。');
+    if (sa && min(sa) < ci) bad('sauna', 'サウナの時間は、到着予定より後を選んでください。');
+    const days = Math.round((new Date($('d1').value) - new Date(iso(new Date()))) / 864e5);
+    for (const [k, l, lim] of [['cake', 'ケーキ', 7], ['pet', 'ペット用誕生日セット', 5], ['pink', '誕生日の飾り', 3], ['black', '誕生日の飾り', 3]]) if (v(k) && days < lim) { $('more').open = true; bad(k, `${l}は、宿泊日の${lim}日前までの受付です。`); }
     if (!/^@?[\w.]{1,30}$/.test($('ig').value.trim())) bad('ig', 'Instagramのユーザー名を半角で入力してください。');
-    if (!$('name').value.trim()) bad('name', 'お名前を入力してください。');
-    if (!$('kana').value.trim()) bad('kana', 'フリガナを入力してください。');
-    if (!/^0\d{9,10}$/.test($('tel').value.normalize('NFKC').replace(/[^\d]/g, ''))) bad('tel', '電話番号を確認してください。');
+    need('name', '氏名'); need('kana', 'ふりがな');
     if (!/^\S+@\S+\.\S+$/.test($('mail').value.trim())) bad('mail', 'メールアドレスを確認してください。');
+    else if ($('mail').value.trim() !== $('mail2').value.trim()) bad('mail2', '再入力のメールアドレスが一致していません。');
+    if (!/^0\d{9,10}$/.test(dig('tel'))) bad('tel', '電話番号を確認してください。');
+    if ($('tel2').value.trim() && !/^0\d{9,10}$/.test(dig('tel2'))) bad('tel2', '別の電話番号を確認してください。');
+    if (!$('sex').value) bad('sex', '性別を選んでください。');
+    const b = dig('birth').match(/^(\d{4})(\d\d)(\d\d)$/), bd = b && new Date(+b[1], b[2] - 1, +b[3]);
+    if (!b || bd.getMonth() !== b[2] - 1 || +b[1] < 1920 || bd > new Date()) bad('birth', '生年月日を8桁の数字で入力してください。');
+    if (!/^\d{7}$/.test(dig('zip'))) bad('zip', '郵便番号を7桁で入力してください。');
+    if (!$('pref').value) bad('pref', '都道府県を選んでください。');
+    need('city', '市区町村・番地');
+    if (![...f.elements.from].some(x => x.checked)) bad('from', '知ったきっかけを選んでください。');
     if (!$('a1').checked) bad('a1', '学生証の提示にチェックを入れてください。');
-    if (!$('a2').checked) bad('a2', '宿泊条件の確認にチェックを入れてください。');
+    if (!$('a2').checked) bad('a2', 'キャンセル料と宿泊条件の確認にチェックを入れてください。');
+    if (!$('a3').checked) bad('a3', '個人情報保護方針への同意にチェックを入れてください。');
     return e;
   };
   // 再送しても二重登録にならないよう、1回の入力に1つのIDを付ける
   const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   f.addEventListener('submit', async ev => {
     ev.preventDefault();
-    const e = check(); $('msg').textContent = e.map(x => x[1]).join(' ');
+    const e = check(); $('msg').textContent = e.length > 3 ? `未入力か、確認が必要なところが${e.length}か所あります。赤い枠をご確認ください。` : e.map(x => x[1]).join(' ');
     if (e.length) { $(e[0][0]).focus(); return; }
     if (!ENDPOINT) { $('msg').textContent = '入力内容に問題はありません。この画面は公開前の確認用のため、送信はされていません。'; return; }
-    const d = Object.fromEntries(new FormData(f)); d.id = id; d.code = CODE; d.ig = d.ig.trim().replace(/^@/, '');
+    const d = Object.fromEntries(new FormData(f)); d.id = id; d.code = CODE; d.from = new FormData(f).getAll('from').join('、'); d.dinner = pick('dinner'); d.breakfast = pick('breakfast'); d.ig = d.ig.trim().replace(/^@/, '');
     $('send').disabled = true; $('send').textContent = '送信中';
     try {
       const r = await (await fetch(ENDPOINT, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(d)})).json();
