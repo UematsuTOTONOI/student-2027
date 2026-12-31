@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f)})(window,document,'script','dataLayer','GTM-TM92SBCV')</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>学生プラン DM予約フォーム</title>
 <meta name="claude:search" content="Japanese reservation request form for a student group stay booked by direct message. Guests enter dates, rooms, party, meals, activities, options and contact details in the same order as the official booking page, see the extras total update, then submit. White rounded panels on pale blue with a bright blue header and a red submit button.">
@@ -41,6 +42,7 @@ button{min-height:62px;border:0;border-radius:12px;background:var(--fire);color:
 .hp{position:absolute;left:-9999px}
 #done{background:#fff;border-radius:12px;padding:34px 22px;display:grid;gap:14px;margin-top:24px}#done[hidden]{display:none}#done h2{font:800 30px/1.4 var(--big)}
 </style>
+<script src="assets/track.js" defer></script>
 </head>
 <body>
 <header><div><img src="images/logo-white-v9.webp" alt="TOTONOI 富士山中湖"><h1>学生プラン DM予約フォーム</h1><p>送信した時点では、まだ予約は確定していません。空室を確認して、InstagramのDMでお返事します。</p></div></header>
@@ -194,6 +196,7 @@ button{min-height:62px;border:0;border-radius:12px;background:var(--fire);color:
       const r = await (await fetch(ENDPOINT, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(d)})).json();
       if (!r.ok) { if (r.full) { $('slot').classList.add('bad'); await load(); } throw Object.assign(new Error(r.error || ''), {told: /[ぁ-ん]/.test(r.error || '')}); }
       $('no').textContent = r.no; $('wrap').hidden = true; $('done').hidden = false; $('done').focus();
+      try { window.track('generate_lead', {form: 'student_dm'}); } catch (_) {}  // 個人情報は送らない
     } catch (x) {
       $('msg').textContent = x.told ? x.message : '送信できませんでした。電波の良い場所でもう一度お試しいただくか、DMでお知らせください。';
       $('send').disabled = false; $('send').textContent = 'もう一度送る';
